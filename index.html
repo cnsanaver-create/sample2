@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>퀴즈 카드</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 40px 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            /* 제목 아래의 마진을 늘려 설명 문구 빈자리를 채움 */
+            margin-bottom: 40px; 
+        }
+        /* 설명 문구 <p> 태그 관련 스타일은 제거됨 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); 
+            gap: 15px;
+            width: 100%;
+            max-width: 700px;
+        }
+        .card {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            font-size: 1.5rem;
+            font-weight: bold;
+            user-select: none;
+        }
+        .card-front {
+            background-color: #3498db;
+            color: white;
+            font-size: 2rem;
+        }
+        .card-front:hover {
+            background-color: #2980b9;
+        }
+        .card-back {
+            background-color: white;
+            color: #2c3e50;
+            transform: rotateY(180deg);
+            border: 2px solid #3498db;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>퀴즈 카드</h1>
+    <!- 설명 문구 <p> 태그 제거 ->
+    
+    <div class="grid" id="cardGrid"></div>
+
+    <script>
+        function randomNormal(mean, stdDev) {
+            let u1 = 0, u2 = 0;
+            while (u1 === 0) u1 = Math.random();
+            while (u2 === 0) u2 = Math.random();
+            const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+            return z0 * stdDev + mean;
+        }
+
+        const grid = document.getElementById('cardGrid');
+        const MEAN = 12.5;
+        const STD_DEV = 6;
+        const NUM_CARDS = 30;
+
+        for (let i = 0; i < NUM_CARDS; i++) {
+            const rawNumber = randomNormal(MEAN, STD_DEV);
+            
+            // [수정] 자연수 생성 로직:
+            // 1. Math.round(rawNumber)로 가장 가까운 정수로 반올림
+            // 2. Math.max(1, ...)로 결과가 1보다 작으면 1로 고정 (자연수 보장)
+            const displayNumber = Math.max(1, Math.round(rawNumber));
+
+            const card = document.createElement('div');
+            card.className = 'card';
+            const cardInner = document.createElement('div');
+            cardInner.className = 'card-inner';
+            const cardFront = document.createElement('div');
+            cardFront.className = 'card-front';
+            cardFront.innerText = '?';
+            const cardBack = document.createElement('div');
+            cardBack.className = 'card-back';
+            cardBack.innerText = displayNumber; // 자연수 표시
+            cardInner.appendChild(cardFront);
+            cardInner.appendChild(cardBack);
+            card.appendChild(cardInner);
+            card.addEventListener('click', () => {
+                card.classList.toggle('flipped');
+            });
+            grid.appendChild(card);
+        }
+    </script>
+
+</body>
+</html>
